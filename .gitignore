@@ -1,0 +1,63 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+
+# Next.js & Hosting
+.next/
+out/
+build/
+.vercel/
+next-env.d.ts
+*.tsbuildinfo
+
+# Testing
+coverage/
+
+# Environment, Secrets & Local Protected Config
+.env
+.env.*
+!.env.example
+face-service/.env
+face-service/.env.*
+!face-service/.env.example
+.staging-protected-ids.json
+*.pem
+*.key
+*.crt
+*.p12
+
+# Local Database Dumps & User/Biometric Artifacts
+*.dump
+*.sql.bak
+*.sqlite
+*.sqlite3
+uploads/
+biometric-samples/
+
+# Python / Face Service
+.venv/
+.venv*/
+venv/
+face-service/.venv/
+face-service/.venv*/
+face-service/venv/
+__pycache__/
+face-service/__pycache__/
+face-service/**/__pycache__/
+.pytest_cache/
+face-service/.pytest_cache/
+.mypy_cache/
+face-service/.mypy_cache/
+*.pyc
+*.pyo
+*.pyd
+face-service/*.egg-info/
+
+# OS, IDE & Logs
+.DS_Store
+.idea/
+.vscode/
+*.log
+*.tmp

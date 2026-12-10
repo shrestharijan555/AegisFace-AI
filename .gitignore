@@ -28,11 +28,16 @@ face-service/.env.*
 *.crt
 *.p12
 
-# Local Database Dumps & User/Biometric Artifacts
+# Local Database Dumps, Backups & User/Biometric Artifacts
 *.dump
+*.bak
+*.backup
 *.sql.bak
 *.sqlite
 *.sqlite3
+*.mp4
+*.webm
+*.mov
 uploads/
 biometric-samples/
 

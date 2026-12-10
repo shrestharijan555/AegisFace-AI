@@ -43,7 +43,7 @@
 
 | Role | Status | Explanation |
 |---|:---:|---|
-| **Administrator** | **BLOCKED (Automated WebDriver) / MANUAL CHECKLIST** | Initial Admin account (`<admin-email>`) is verified in Supabase Auth + `public.users` and manually logged in by the user. Automated Safari WebDriver walkthrough is **BLOCKED** by Apple `safaridriver`'s glass-pane lock (taking manual control to enter credentials terminates the WebDriver session with `404: invalid session id`, and fresh `safaridriver` sessions use isolated cookie jars). User elected to run the guided manual Admin checklist in their logged-in Safari window without sharing credentials or generating magic-link tokens. |
+| **Administrator** | **BLOCKED (Automated WebDriver) / MANUAL CHECKLIST** | Initial Admin account (`[ADMIN_EMAIL]`) is verified in Supabase Auth + `public.users` and manually logged in by the user. Automated Safari WebDriver walkthrough is **BLOCKED** by Apple `safaridriver`'s glass-pane lock (taking manual control to enter credentials terminates the WebDriver session with `404: invalid session id`, and fresh `safaridriver` sessions use isolated cookie jars). User elected to run the guided manual Admin checklist in their logged-in Safari window without sharing credentials or generating magic-link tokens. |
 | **Teacher** | **BLOCKED (Awaiting Action 3 Approval)** | Strict project rule prohibits creating live Supabase users without explicit approval. Teacher RBAC, section scoping, and navigation isolation are verified via unit tests and PostgreSQL RLS inspection; live authenticated browser walkthrough awaits explicit approval of the Action 3 staging test plan below. |
 | **Student** | **BLOCKED (Awaiting Action 3 Approval)** | Same restriction: no disposable QA Student account was created. Student self-isolation, consent withdrawal, and read-only attendance rules are verified in unit tests and RLS policies; live authenticated browser walkthrough awaits explicit approval of Action 3. |
 
@@ -99,12 +99,12 @@
 | `aegis-lbphog-v1` FAR/FRR accuracy across lighting/pose/subjects | Yes (baseline) | **Not yet — requires consented real-camera evaluation** |
 
 ### Live Staging Database Discrepancy Investigation & Action 3 Preflight (Read-Only)
-- **Verified Target Project:** `<staging-project-ref>` (`https://<staging-project-ref>.supabase.co`, PostgreSQL 17.12 via Session Pooler — isolated staging project).
+- **Verified Target Project:** `[STAGING_PROJECT_REF]` (`https://[STAGING_PROJECT_REF].supabase.co`, PostgreSQL 17.12 via Session Pooler — isolated staging project).
 - **Root Cause of Data Discrepancy (Verified via `public.audit_logs`):**
-  1. `2026-12-09T06:32:45.853Z` — `ADMIN_BOOTSTRAP_CREATED`: Initial Admin (`<admin-user-id>`) created via `scripts/bootstrap-admin.ts`.
+  1. `2026-12-09T06:32:45.853Z` — `ADMIN_BOOTSTRAP_CREATED`: Initial Admin (`[REDACTED_UUID]`) created via `scripts/bootstrap-admin.ts`.
   2. `2026-12-09T06:42:49.906Z` — `AUTH_LOGIN_SUCCESS`: Admin signed into the web UI.
-  3. `2026-12-09T06:46:06.482Z` — `ACADEMIC_SESSION_CREATED` (actor: `<admin-user-id>`): Admin created academic session **`2083 BS`** (`<existing-session-id>`, `is_current = true`, `2026-06-01` to `2027-06-01`). The UI's default class/section seeding option created all **15 classes** (`Nursery`, `LKG`, `UKG`, `Grade 1`–`Grade 12`) and **45 sections** (`A`, `B`, `C` per class) in that same transaction (`2026-12-09T06:46:06.482Z`).
-  4. `2026-12-09T06:47:11.306Z` — `STUDENT_CREATED` (actor: `<admin-user-id>`): Admin created 1 student (`<existing-student-id>`, user `<existing-student-user-id>`, enrolled in **Grade 12, Section C, Roll #1**).
+  3. `2026-12-09T06:46:06.482Z` — `ACADEMIC_SESSION_CREATED` (actor: `[REDACTED_UUID]`): Admin created academic session **`2083 BS`** (`[REDACTED_UUID]`, `is_current = true`, `2026-06-01` to `2027-06-01`). The UI's default class/section seeding option created all **15 classes** (`Nursery`, `LKG`, `UKG`, `Grade 1`–`Grade 12`) and **45 sections** (`A`, `B`, `C` per class) in that same transaction (`2026-12-09T06:46:06.482Z`).
+  4. `2026-12-09T06:47:11.306Z` — `STUDENT_CREATED` (actor: `[REDACTED_UUID]`): Admin created 1 student (`[REDACTED_UUID]`, user `[REDACTED_UUID]`, enrolled in **Grade 12, Section C, Roll #1**).
   5. `2026-12-09T06:47:22.166Z` → `06:47:32.458Z`: Admin logged out and that student account logged in (`AUTH_LOGIN_SUCCESS`).
 - **Personal / Student Data Assessment:** The student account contains an email and full name; optional PII fields (`guardian_name`, `guardian_phone`, `phone`, `date_of_birth`, `bio`) are all `NULL`. Treat as user-owned staging data and **never modify or delete**.
 - **Conflict Assessment:** **Zero conflicts** with proposed QA records, provided the QA academic session (`QA-TEST-2083`) is created with `is_current = false` (preserving `2083 BS` as the sole `is_current = true` session) and uses isolated identifiers (`QA Grade 10`, `QA-A`, `QA-B`, `QA-STD-*`, `@aegisface-qa.invalid`).

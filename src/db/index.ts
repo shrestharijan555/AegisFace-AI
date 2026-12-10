@@ -15,7 +15,12 @@ declare global {
 export function resolveDbPoolMax(
   source: Record<string, string | undefined> = process.env
 ): number {
-  return source.VERCEL === "1" || Boolean(source.VERCEL_ENV) ? 3 : 25;
+  const isServerless =
+    source.VERCEL === "1" ||
+    Boolean(source.VERCEL_ENV) ||
+    source.NETLIFY === "true" ||
+    Boolean(source.AWS_LAMBDA_FUNCTION_NAME);
+  return isServerless ? 3 : 25;
 }
 
 function createDbClient() {

@@ -19,12 +19,14 @@ describe("Stage 2 Free Hosting Preparation Regression Tests", () => {
     vi.restoreAllMocks();
   });
 
-  it("uses max: 25 DB pool locally and max: 3 on Vercel serverless", () => {
+  it("uses max: 25 DB pool locally and max: 3 on Vercel/Netlify serverless", () => {
     expect(resolveDbPoolMax({})).toBe(25);
     expect(resolveDbPoolMax({ NODE_ENV: "development" })).toBe(25);
     expect(resolveDbPoolMax({ VERCEL: "1" })).toBe(3);
     expect(resolveDbPoolMax({ VERCEL_ENV: "production" })).toBe(3);
     expect(resolveDbPoolMax({ VERCEL_ENV: "preview" })).toBe(3);
+    expect(resolveDbPoolMax({ NETLIFY: "true" })).toBe(3);
+    expect(resolveDbPoolMax({ AWS_LAMBDA_FUNCTION_NAME: "___netlify-server-handler" })).toBe(3);
   });
 
   it("configures Render-safe timeouts and distinguishes timeout, auth, and unreachable errors", async () => {
